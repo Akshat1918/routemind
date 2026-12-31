@@ -254,7 +254,7 @@ export default function ShipmentsView({ shipments = [], nodes = [], onReload }) 
         ))}
       </div>
 
-      <div className="rm-card overflow-hidden rounded-2xl">
+      <div className="rm-card min-w-0 overflow-hidden rounded-2xl">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[780px] text-left text-xs">
             <thead className="border-b text-[11px] uppercase tracking-wider" style={{ borderColor: 'var(--rm-border)', backgroundColor: 'var(--rm-surface-2)', color: 'var(--rm-text-subtle)' }}>

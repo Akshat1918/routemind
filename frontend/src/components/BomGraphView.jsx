@@ -123,7 +123,7 @@ export default function BomGraphView({ nodes = [], dependencies = [], onSimulate
       })()}
 
       {/* Interactive 3-Column Tier Flow */}
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid min-w-0 gap-4 lg:grid-cols-3">
         {columns.map((col) => (
           <div key={col.title} className="rm-card rounded-2xl p-4 space-y-2.5">
             <h3 className="text-[11px] font-extrabold uppercase tracking-wider" style={{ color: col.color }}>

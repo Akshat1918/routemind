@@ -73,6 +73,8 @@ html,
 body {
   margin: 0;
   padding: 0;
+  max-width: 100%;
+  overflow-x: clip;
   background:
     radial-gradient(ellipse 75% 45% at 20% 0%, rgba(15, 118, 110, 0.09), transparent 55%),
     radial-gradient(ellipse 65% 45% at 90% 5%, rgba(217, 119, 6, 0.08), transparent 55%),

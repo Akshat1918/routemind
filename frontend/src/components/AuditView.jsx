@@ -8,8 +8,8 @@ function fmtTime(iso) {
 
 export default function AuditView({ runs = [], auditLog = [], onSelectRun }) {
   return (
-    <div className="grid gap-5 lg:grid-cols-2">
-      <section className="rm-card rounded-2xl p-4">
+    <div className="grid min-w-0 gap-5 lg:grid-cols-2">
+      <section className="rm-card min-w-0 rounded-2xl p-4">
         <h3 className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider" style={{ color: 'var(--rm-text)' }}>
           <History className="h-4 w-4" style={{ color: 'var(--rm-accent)' }} />
           Past Runs ({runs.length})
@@ -40,7 +40,7 @@ export default function AuditView({ runs = [], auditLog = [], onSelectRun }) {
         </div>
       </section>
 
-      <section className="rm-card rounded-2xl p-4">
+      <section className="rm-card min-w-0 rounded-2xl p-4">
         <h3 className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider" style={{ color: 'var(--rm-text)' }}>
           <ShieldCheck className="h-4 w-4" style={{ color: 'var(--rm-emerald)' }} />
           Action Log ({auditLog.length})

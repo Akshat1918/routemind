@@ -414,8 +414,8 @@ export default function LeafletMap({
       <div ref={mapElRef} className="h-full w-full z-0" />
 
       {/* Google-Maps-Style Top-Left Search Box + Hub Jump */}
-      <div className="absolute left-3 top-3 z-[400] flex flex-wrap items-center gap-2 max-w-[calc(100%-70px)]">
-        <div className="relative">
+      <div className="absolute left-3 top-3 z-[400] flex max-w-[calc(100%-64px)] flex-wrap items-center gap-2">
+        <div className="relative max-w-full min-w-0">
           <div
             className="flex items-center gap-2 rounded-xl border px-3 py-2 shadow-lg backdrop-blur-md"
             style={{ backgroundColor: isDark ? 'rgba(27,25,22,0.92)' : 'rgba(252,250,246,0.94)', borderColor: 'var(--rm-border-strong)' }}
@@ -425,8 +425,8 @@ export default function LeafletMap({
               value={searchQ}
               onFocus={() => setSearchOpen(true)}
               onChange={(e) => { setSearchQ(e.target.value); setSearchOpen(true); }}
-              placeholder="Search 50 hubs (e.g. Suez, Mumbai, NYC)..."
-              className="w-40 sm:w-56 bg-transparent text-xs font-medium focus:outline-none"
+              placeholder="Search 50 hubs..."
+              className="w-32 sm:w-56 min-w-0 bg-transparent text-xs font-medium focus:outline-none"
               style={{ color: 'var(--rm-text)' }}
             />
             {searchQ && (
@@ -491,7 +491,7 @@ export default function LeafletMap({
       </div>
 
       {/* Bottom-Left Google Maps Layer Switcher (Street / Satellite / Hybrid / Terrain / Dark Ops) */}
-      <div className="absolute left-3 bottom-7 z-[400] flex items-center gap-1.5">
+      <div className="absolute bottom-7 left-3 z-[400] flex max-w-[calc(100%-68px)] flex-wrap items-center gap-1.5">
         <button
           onClick={() => setLayersOpen((v) => !v)}
           className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-[11px] font-bold shadow-lg backdrop-blur-md"

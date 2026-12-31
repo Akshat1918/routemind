@@ -359,10 +359,10 @@ export default function App() {
     .toUpperCase();
 
   return (
-    <div className="flex min-h-screen flex-col" style={{ color: 'var(--rm-text)' }}>
+    <div className="flex min-h-screen min-w-0 flex-col overflow-x-clip" style={{ color: 'var(--rm-text)' }}>
       {/* Sleek Full-Width Top Navigation Bar (Deep Botanical Teal in Light / Warm Carbon in Dark) */}
       <header className="rm-topbar sticky top-0 z-30 border-b backdrop-blur-md">
-        <div className="mx-auto flex max-w-[1520px] items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
+        <div className="mx-auto flex max-w-[1520px] items-center justify-between gap-2 px-3 py-2.5 sm:gap-3 sm:px-6">
           {/* Brand + Live Pulse */}
           <button
             onClick={() => { setNav('overview'); setMoreOpen(false); }}
@@ -447,11 +447,12 @@ export default function App() {
           </nav>
 
           {/* Right Utility Actions */}
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <button
               onClick={() => setCopilotOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold transition hover:scale-[1.03]"
+              className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-xs font-bold transition hover:scale-[1.03] sm:px-3"
               style={{ borderColor: '#c084fc', backgroundColor: 'rgba(192,132,252,0.18)', color: '#f3e8ff' }}
+              title="Ask RouteMind Copilot"
             >
               <Sparkles className="h-3.5 w-3.5" />
               <span className="hidden md:inline">Ask Copilot</span>
@@ -465,23 +466,25 @@ export default function App() {
             >
               <button
                 onClick={() => setTheme('light')}
-                className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold transition"
+                className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-[11px] font-bold transition sm:px-2.5"
                 style={
                   theme === 'light'
                     ? { backgroundColor: '#fcfaf6', color: '#1a1917' }
                     : { color: 'var(--rm-sb-muted)' }
                 }
+                aria-label="Light mode"
               >
                 <Sun className="h-3 w-3" /> <span className="hidden sm:inline">Light</span>
               </button>
               <button
                 onClick={() => setTheme('dark')}
-                className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold transition"
+                className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-[11px] font-bold transition sm:px-2.5"
                 style={
                   theme === 'dark'
                     ? { backgroundColor: '#2dd4bf', color: '#0d2624' }
                     : { color: 'var(--rm-sb-muted)' }
                 }
+                aria-label="Dark mode"
               >
                 <Moon className="h-3 w-3" /> <span className="hidden sm:inline">Dark</span>
               </button>
@@ -489,11 +492,11 @@ export default function App() {
 
             <button
               onClick={() => setGuideOpen(true)}
-              className="flex h-8 w-8 items-center justify-center rounded-full border transition hover:opacity-80"
+              className="flex h-7 w-7 items-center justify-center rounded-full border transition hover:opacity-80 sm:h-8 sm:w-8"
               style={{ borderColor: 'var(--rm-sb-border)', color: 'var(--rm-sb-text)' }}
               title="Quick Start Guide"
             >
-              <HelpCircle className="h-4 w-4" />
+              <HelpCircle className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             </button>
 
             <button
@@ -579,7 +582,7 @@ export default function App() {
       {/* Full-Width Main Content with Smooth Page Entrance (+ bottom pad for mobile app nav) */}
       <main
         key={nav}
-        className="rm-page-enter mx-auto w-full max-w-[1520px] flex-1 space-y-5 p-4 pb-24 sm:p-6 lg:pb-6"
+        className="rm-page-enter mx-auto w-full min-w-0 max-w-[1520px] flex-1 space-y-5 overflow-x-clip px-3 py-4 pb-24 sm:p-6 lg:pb-6"
         onClick={() => moreOpen && setMoreOpen(false)}
       >
         {error && (
@@ -750,7 +753,7 @@ export default function App() {
                       <input type="checkbox" checked={allowSplit} onChange={(e) => setAllowSplit(e.target.checked)} style={{ accentColor: 'var(--rm-accent)' }} />
                       Allow split shipments
                     </label>
-                    <div className="flex flex-wrap items-center gap-3 border-l pl-3" style={{ borderColor: 'var(--rm-border)' }}>
+                    <div className="flex w-full flex-wrap items-center gap-3 pt-1 sm:w-auto sm:border-l sm:pl-3 sm:pt-0" style={{ borderColor: 'var(--rm-border)' }}>
                       <span className="font-bold uppercase tracking-wider text-[10px]" style={{ color: 'var(--rm-text-subtle)' }}>Rate Spike What-If:</span>
                       {['ocean', 'air', 'rail'].map((mode) => (
                         <label key={mode} className="inline-flex items-center gap-1.5 font-semibold capitalize">
@@ -801,8 +804,8 @@ export default function App() {
                 </span>
               </div>
 
-              <div className="grid gap-5 xl:grid-cols-12">
-                <div className="xl:col-span-8">
+              <div className="grid min-w-0 gap-5 xl:grid-cols-12">
+                <div className="min-w-0 xl:col-span-8">
                   {mapEngine === 'globe' ? (
                     <WorldMap
                       theme={theme}
@@ -828,7 +831,7 @@ export default function App() {
                     />
                   )}
                 </div>
-                <div className="xl:col-span-4">
+                <div className="min-w-0 xl:col-span-4">
                   <AgentTracePanel traces={liveTraces} running={runInProgress} activeRun={activeRun} />
                 </div>
               </div>

@@ -65,7 +65,7 @@ export default function TransparencyView() {
         </div>
       </section>
 
-      <section className="rm-card overflow-hidden rounded-2xl">
+      <section className="rm-card min-w-0 overflow-hidden rounded-2xl">
         <div className="border-b px-4 py-3 text-xs font-extrabold uppercase tracking-wider" style={{ borderColor: 'var(--rm-border)', backgroundColor: 'var(--rm-surface-2)', color: 'var(--rm-text)' }}>
           Official CO₂e Math (UK DEFRA/DESNZ 2024/2025)
         </div>

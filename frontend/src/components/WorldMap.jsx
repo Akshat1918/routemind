@@ -1064,7 +1064,7 @@ export default function WorldMap({
               <select
                 value={focusedShipmentId}
                 onChange={(e) => setFocusedShipmentId(e.target.value)}
-                className="rounded-md border px-2 py-0.5 text-[11px] font-semibold"
+                className="max-w-full min-w-0 rounded-md border px-2 py-0.5 text-[11px] font-semibold"
                 style={{ borderColor: 'var(--rm-border-strong)', backgroundColor: 'var(--rm-surface)', color: 'var(--rm-text)' }}
               >
                 <option value="ALL">All {activeRun.recommendations.length} impacted</option>
@@ -1157,7 +1157,7 @@ export default function WorldMap({
 
           {/* Rich Progressive-Disclosure Inspector Card (Click to pin, hover to peek!) */}
           {selected && (
-            <div className="rm-card absolute bottom-3 left-3 z-10 w-[270px] rounded-2xl p-3.5 text-xs sm:w-[295px]">
+            <div className="rm-card absolute bottom-3 left-3 z-10 w-[calc(100%-24px)] max-w-[295px] rounded-2xl p-3.5 text-xs">
               {selected.type === 'lane' ? (
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between gap-2">

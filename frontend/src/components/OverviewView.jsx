@@ -271,19 +271,19 @@ export default function OverviewView({
       </div>
 
       {/* Flexport-style Clean One-Glance Impact Strip */}
-      <div className="rm-card grid grid-cols-2 divide-y sm:divide-y-0 sm:divide-x lg:grid-cols-5 overflow-hidden rounded-2xl" style={{ borderColor: 'var(--rm-border)' }}>
+      <div className="rm-card grid min-w-0 grid-cols-2 gap-px overflow-hidden rounded-2xl lg:grid-cols-5" style={{ backgroundColor: 'var(--rm-border)' }}>
         {[
           { label: 'Active Orders', val: shipments.length, sub: `${network?.summary?.user_shipments || 0} uploaded · ${network?.summary?.sample_shipments || 0} sample`, icon: Package, color: 'var(--rm-accent)', tab: 'shipments' },
           { label: 'Live Disasters', val: hazards?.total_events ?? '—', sub: `${highAlertsCount} critical / high`, icon: Activity, color: 'var(--rm-rose)', tab: 'signals' },
           { label: 'Rough-Sea Ports', val: roughPorts.length, sub: `of ${ports.length || 35} live ports`, icon: Waves, color: 'var(--rm-amber)', tab: 'signals' },
           { label: 'News Signals', val: news?.signal_count ?? '—', sub: `of ${news?.total_items ?? 0} live articles`, icon: Newspaper, color: 'var(--rm-plum)', tab: 'signals' },
           { label: 'Fines Avoided', val: fmtUsd(totalFinesSaved), sub: `across ${runs.length} run(s)`, icon: ShieldCheck, color: 'var(--rm-emerald)', tab: 'audit', valColor: 'var(--rm-emerald)' },
-        ].map(({ label, val, sub, icon: Icon, color, tab, valColor }) => (
+        ].map(({ label, val, sub, icon: Icon, color, tab, valColor }, idx) => (
           <button
             key={label}
             onClick={() => onNavigate(tab)}
-            className="flex flex-col items-start gap-1 p-4 text-left transition hover:bg-black/[0.025] dark:hover:bg-white/[0.03]"
-            style={{ borderColor: 'var(--rm-border)' }}
+            className={`flex min-w-0 flex-col items-start gap-1 p-3.5 sm:p-4 text-left transition hover:opacity-90 ${idx === 4 ? 'col-span-2 lg:col-span-1' : ''}`}
+            style={{ backgroundColor: 'var(--rm-surface)' }}
           >
             <div className="flex w-full items-center justify-between text-[10px] font-extrabold uppercase tracking-wider" style={{ color: 'var(--rm-text-subtle)' }}>
               <span>{label}</span>
@@ -318,8 +318,8 @@ export default function OverviewView({
       </div>
 
       {/* Main Analytics Grid: Everstream-style Threat Queue | Kinaxis-style Cargo Risk Treemap */}
-      <div className="grid gap-5 lg:grid-cols-12">
-        <section className="rm-card lg:col-span-6 overflow-hidden rounded-2xl flex flex-col">
+      <div className="grid min-w-0 gap-5 lg:grid-cols-12">
+        <section className="rm-card min-w-0 lg:col-span-6 overflow-hidden rounded-2xl flex flex-col">
           <div className="flex items-center justify-between border-b px-5 py-3.5" style={{ borderColor: 'var(--rm-border)', backgroundColor: 'var(--rm-surface-2)' }}>
             <div>
               <h3 className="text-xs font-extrabold uppercase tracking-wider" style={{ color: 'var(--rm-text)' }}>
@@ -368,7 +368,7 @@ export default function OverviewView({
         </section>
 
         {/* Kinaxis Maestro-inspired Supply Exposure Treemap */}
-        <section className="rm-card lg:col-span-6 rounded-2xl p-5 flex flex-col">
+        <section className="rm-card min-w-0 lg:col-span-6 rounded-2xl p-4 sm:p-5 flex flex-col">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
               <h3 className="text-xs font-extrabold uppercase tracking-wider" style={{ color: 'var(--rm-text)' }}>
@@ -420,8 +420,8 @@ export default function OverviewView({
       </div>
 
       {/* Bottom Row: Cargo Mix Donut | Recent Runs | Tool Launchpad */}
-      <div className="grid gap-5 lg:grid-cols-12">
-        <section className="rm-card lg:col-span-4 flex flex-col rounded-2xl p-5">
+      <div className="grid min-w-0 gap-5 lg:grid-cols-12">
+        <section className="rm-card min-w-0 lg:col-span-4 flex flex-col rounded-2xl p-4 sm:p-5">
           <h3 className="text-xs font-extrabold uppercase tracking-wider" style={{ color: 'var(--rm-text)' }}>
             Cargo Value by Category
           </h3>
@@ -450,7 +450,7 @@ export default function OverviewView({
           </div>
         </section>
 
-        <section className="rm-card lg:col-span-4 rounded-2xl p-5 space-y-3">
+        <section className="rm-card min-w-0 lg:col-span-4 rounded-2xl p-4 sm:p-5 space-y-3">
           <div className="flex items-center justify-between">
             <h3 className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider" style={{ color: 'var(--rm-text)' }}>
               <History className="h-4 w-4" style={{ color: 'var(--rm-accent)' }} /> Recent Agent Runs
@@ -478,7 +478,7 @@ export default function OverviewView({
           )}
         </section>
 
-        <section className="rm-card lg:col-span-4 rounded-2xl p-5 space-y-2.5">
+        <section className="rm-card min-w-0 lg:col-span-4 rounded-2xl p-4 sm:p-5 space-y-2.5">
           <h3 className="text-xs font-extrabold uppercase tracking-wider" style={{ color: 'var(--rm-text)' }}>
             Explore All Tools
           </h3>

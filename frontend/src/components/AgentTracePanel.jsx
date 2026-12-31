@@ -112,7 +112,7 @@ function TraceCard({ step }) {
           {step.tool_output && (
             <div>
               <p className="font-bold uppercase tracking-wide" style={{ color: 'var(--rm-text-subtle)' }}>Output</p>
-              <pre className="mt-0.5 max-h-28 overflow-auto font-mono" style={{ color: 'var(--rm-accent-text)' }}>
+              <pre className="mt-0.5 max-h-28 max-w-full overflow-auto font-mono" style={{ color: 'var(--rm-accent-text)' }}>
                 {JSON.stringify(step.tool_output, null, 2)}
               </pre>
             </div>

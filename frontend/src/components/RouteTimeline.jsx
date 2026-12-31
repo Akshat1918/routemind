@@ -18,7 +18,7 @@ export default function RouteTimeline({ option, previousRoute = [], blockedNodes
   const blocked = new Set(blockedNodes);
 
   return (
-    <div className="space-y-2 rounded-xl border p-3" style={{ borderColor: 'var(--rm-border)', backgroundColor: 'var(--rm-surface-2)' }}>
+    <div className="min-w-0 space-y-2 rounded-xl border p-3" style={{ borderColor: 'var(--rm-border)', backgroundColor: 'var(--rm-surface-2)' }}>
       <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-wider" style={{ color: 'var(--rm-text-subtle)' }}>
         <span className="inline-flex items-center gap-1">
           <CheckCircle2 className="h-3 w-3" style={{ color: 'var(--rm-emerald)' }} />

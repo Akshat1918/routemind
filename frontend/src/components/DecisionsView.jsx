@@ -187,14 +187,14 @@ export default function DecisionsView({
       )}
 
       {/* Per-Shipment Cards */}
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid min-w-0 gap-4 lg:grid-cols-2">
         {recs.map((r) => {
           const checks =
             r.selected_strategy === 'split_shipment' && r.split_plan
               ? r.split_plan.constraints.checks
               : r.selected_option?.constraints.checks || [];
           return (
-            <div key={r.shipment_id} className="rm-card rounded-2xl p-4 space-y-3">
+            <div key={r.shipment_id} className="rm-card min-w-0 rounded-2xl p-4 space-y-3">
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <div className="flex flex-wrap items-center gap-1.5">
@@ -269,13 +269,13 @@ export default function DecisionsView({
       </div>
 
       {/* Outbound Alert Webhook Dispatch & Preview */}
-      <div className="rm-card rounded-2xl p-5 space-y-3 text-xs">
+      <div className="rm-card min-w-0 rounded-2xl p-4 sm:p-5 space-y-3 text-xs">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider" style={{ color: 'var(--rm-text)' }}>
-            <Webhook className="h-4 w-4" style={{ color: 'var(--rm-accent)' }} />
-            Outbound Ops Alert Webhook (Slack / Discord / Generic)
+            <Webhook className="h-4 w-4 shrink-0" style={{ color: 'var(--rm-accent)' }} />
+            Outbound Ops Alert Webhook
           </h3>
-          <div className="flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
             {['slack', 'discord', 'generic'].map((f) => (
               <button
                 key={f}
@@ -305,7 +305,7 @@ export default function DecisionsView({
         </div>
 
         {whPreview && (
-          <pre className="rm-card-muted max-h-40 overflow-auto rounded-xl p-3 font-mono text-[10px]" style={{ color: 'var(--rm-text)' }}>
+          <pre className="rm-card-muted max-h-40 w-full max-w-full overflow-auto rounded-xl p-3 font-mono text-[10px]" style={{ color: 'var(--rm-text)' }}>
             {JSON.stringify(whPreview, null, 2)}
           </pre>
         )}

@@ -159,14 +159,14 @@ export default function LiveSignalsView({
         </div>
 
         {subTab === 'hazards' && (
-          <div className="flex items-center gap-2 text-xs">
-            <select value={sourceFilter} onChange={(e) => setSourceFilter(e.target.value)} className="rounded-xl border px-2.5 py-1.5 font-medium" style={{ borderColor: 'var(--rm-border-strong)', backgroundColor: 'var(--rm-surface)', color: 'var(--rm-text)' }}>
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <select value={sourceFilter} onChange={(e) => setSourceFilter(e.target.value)} className="min-w-0 rounded-xl border px-2.5 py-1.5 font-medium" style={{ borderColor: 'var(--rm-border-strong)', backgroundColor: 'var(--rm-surface)', color: 'var(--rm-text)' }}>
               <option value="">All sources</option>
               <option value="nasa_eonet">NASA EONET v3</option>
               <option value="usgs_earthquakes">USGS Earthquakes</option>
               <option value="gdacs_rss">GDACS (UN/EC)</option>
             </select>
-            <select value={severityFilter} onChange={(e) => setSeverityFilter(e.target.value)} className="rounded-xl border px-2.5 py-1.5 font-medium" style={{ borderColor: 'var(--rm-border-strong)', backgroundColor: 'var(--rm-surface)', color: 'var(--rm-text)' }}>
+            <select value={severityFilter} onChange={(e) => setSeverityFilter(e.target.value)} className="min-w-0 rounded-xl border px-2.5 py-1.5 font-medium" style={{ borderColor: 'var(--rm-border-strong)', backgroundColor: 'var(--rm-surface)', color: 'var(--rm-text)' }}>
               <option value="">All severities</option>
               <option value="critical">Critical</option>
               <option value="high">High</option>
@@ -178,7 +178,7 @@ export default function LiveSignalsView({
       </div>
 
       {subTab === 'hazards' ? (
-        <div className="rm-card overflow-hidden rounded-2xl">
+        <div className="rm-card min-w-0 overflow-hidden rounded-2xl">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[760px] text-left text-xs">
               <thead className="border-b text-[10px] uppercase tracking-wider" style={{ borderColor: 'var(--rm-border)', backgroundColor: 'var(--rm-surface-2)', color: 'var(--rm-text-subtle)' }}>
@@ -273,7 +273,7 @@ export default function LiveSignalsView({
           )}
         </div>
       ) : (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {(weather?.ports || []).map((p) => {
             const isNormal = p.risk_level === 'normal';
             return (

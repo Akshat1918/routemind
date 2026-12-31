@@ -84,12 +84,12 @@ export default function RouteCompareView({ theme = 'light', nodes = [] }) {
       <form onSubmit={handleCompare} className="rm-card rounded-2xl p-5 sm:p-6 space-y-5 text-xs">
         {/* Row 1: Spacious Route Selectors */}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-12">
-          <label className="flex flex-col gap-2 font-semibold lg:col-span-4" style={{ color: 'var(--rm-text)' }}>
+          <label className="flex min-w-0 flex-col gap-2 font-semibold lg:col-span-4" style={{ color: 'var(--rm-text)' }}>
             <span>From Hub</span>
             <select
               value={origin}
               onChange={(e) => setOrigin(e.target.value)}
-              className="h-10 w-full rounded-xl border px-3 text-xs font-medium focus:outline-none"
+              className="h-10 w-full min-w-0 rounded-xl border px-3 text-xs font-medium focus:outline-none"
               style={{ borderColor: 'var(--rm-border-strong)', backgroundColor: 'var(--rm-surface-2)', color: 'var(--rm-text)' }}
             >
               {nodes.map((n) => (
@@ -100,12 +100,12 @@ export default function RouteCompareView({ theme = 'light', nodes = [] }) {
             </select>
           </label>
 
-          <label className="flex flex-col gap-2 font-semibold lg:col-span-4" style={{ color: 'var(--rm-text)' }}>
+          <label className="flex min-w-0 flex-col gap-2 font-semibold lg:col-span-4" style={{ color: 'var(--rm-text)' }}>
             <span>To Hub</span>
             <select
               value={dest}
               onChange={(e) => setDest(e.target.value)}
-              className="h-10 w-full rounded-xl border px-3 text-xs font-medium focus:outline-none"
+              className="h-10 w-full min-w-0 rounded-xl border px-3 text-xs font-medium focus:outline-none"
               style={{ borderColor: 'var(--rm-border-strong)', backgroundColor: 'var(--rm-surface-2)', color: 'var(--rm-text)' }}
             >
               {nodes.map((n) => (
@@ -116,12 +116,12 @@ export default function RouteCompareView({ theme = 'light', nodes = [] }) {
             </select>
           </label>
 
-          <label className="flex flex-col gap-2 font-semibold lg:col-span-4" style={{ color: 'var(--rm-text)' }}>
+          <label className="flex min-w-0 flex-col gap-2 font-semibold lg:col-span-4" style={{ color: 'var(--rm-text)' }}>
             <span>Avoid Hub <span className="font-normal opacity-60">(optional)</span></span>
             <select
               value={blockedNode}
               onChange={(e) => setBlockedNode(e.target.value)}
-              className="h-10 w-full rounded-xl border px-3 text-xs font-medium focus:outline-none"
+              className="h-10 w-full min-w-0 rounded-xl border px-3 text-xs font-medium focus:outline-none"
               style={{ borderColor: 'var(--rm-border-strong)', backgroundColor: 'var(--rm-surface-2)', color: 'var(--rm-text)' }}
             >
               <option value="">None (allow all hubs)</option>
@@ -224,9 +224,9 @@ export default function RouteCompareView({ theme = 'light', nodes = [] }) {
             </div>
           </div>
 
-          <div className="grid gap-3 md:grid-cols-2">
+          <div className="grid min-w-0 gap-3 md:grid-cols-2">
             {result.options.map((o, idx) => (
-              <div key={o.option_id} className="rm-card rounded-2xl p-4 space-y-2">
+              <div key={o.option_id} className="rm-card min-w-0 rounded-2xl p-4 space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <span className="rounded px-2 py-0.5 text-[10px] font-extrabold uppercase" style={{ backgroundColor: idx === 0 ? 'var(--rm-emerald-soft)' : 'var(--rm-surface-2)', color: idx === 0 ? 'var(--rm-emerald)' : 'var(--rm-text-muted)' }}>
                     {idx === 0 ? '★ Recommended' : `Option #${idx + 1}`} · {o.modes_used.join(' + ')}
