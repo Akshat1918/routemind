@@ -13,6 +13,7 @@ from app.config import get_settings
 from app.connectors.base import utc_now_iso
 from app.data.seed_network import seed_digital_twin
 from app.database import SessionLocal, init_db
+from app.routers.auth import router as auth_router
 from app.routers.eval import router as eval_router
 from app.routers.live import router as live_router
 from app.routers.network import network_router, shipments_router
@@ -45,6 +46,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.include_router(auth_router)
 app.include_router(live_router)
 app.include_router(network_router)
 app.include_router(shipments_router)

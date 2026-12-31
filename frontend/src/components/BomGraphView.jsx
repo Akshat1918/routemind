@@ -91,6 +91,37 @@ export default function BomGraphView({ nodes = [], dependencies = [], onSimulate
         </div>
       </div>
 
+      {/* Resilinc-style Single-Point-of-Failure Bottleneck Summary Callout */}
+      {(() => {
+        const totals = {};
+        dependencies.forEach((d) => {
+          totals[d.upstream_code] = (totals[d.upstream_code] || 0) + (d.daily_downtime_cost_usd || 0);
+        });
+        const top = Object.entries(totals).sort((a, b) => b[1] - a[1])[0];
+        if (!top) return null;
+        const [topCode, topCost] = top;
+        const topNode = nodesByCode[topCode];
+        return (
+          <button
+            onClick={() => setSelectedCode(topCode)}
+            className="rm-card flex w-full flex-wrap items-center justify-between gap-3 rounded-2xl border-l-4 p-4 text-left transition hover:opacity-95"
+            style={{ borderLeftColor: 'var(--rm-rose)' }}
+          >
+            <div className="space-y-0.5">
+              <p className="text-[10px] font-extrabold uppercase tracking-wider" style={{ color: 'var(--rm-rose)' }}>
+                Top Bottleneck Detected (Single Point of Failure)
+              </p>
+              <p className="text-sm font-bold" style={{ color: 'var(--rm-text)' }}>
+                <span className="font-mono" style={{ color: 'var(--rm-accent-text)' }}>{topCode}</span> · {topNode?.name || topCode} carries the highest direct downstream exposure.
+              </p>
+            </div>
+            <span className="rounded-xl px-3 py-1.5 font-mono text-xs font-extrabold" style={{ backgroundColor: 'var(--rm-rose-soft)', color: 'var(--rm-rose)' }}>
+              ${Math.round(topCost).toLocaleString()}/day risk
+            </span>
+          </button>
+        );
+      })()}
+
       {/* Interactive 3-Column Tier Flow */}
       <div className="grid gap-4 lg:grid-cols-3">
         {columns.map((col) => (

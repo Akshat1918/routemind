@@ -239,3 +239,17 @@ class AuditEvent(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, index=True)
 
 
+class UserAccount(Base):
+    """Registered operator account for RouteMind auth (passwords stored as salted scrypt hashes)."""
+
+    __tablename__ = "user_accounts"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    name: Mapped[str] = mapped_column(String(120))
+    email: Mapped[str] = mapped_column(String(200), unique=True, index=True)
+    company: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    password_hash: Mapped[str] = mapped_column(String(256))
+    is_demo: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
+
+

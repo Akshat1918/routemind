@@ -21,6 +21,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { dispatchRunWebhook, previewRunWebhook, runAuditUrl } from '../api/client.js';
+import RouteTimeline from './RouteTimeline.jsx';
 
 function fmtUsd(val) {
   return `$${Number(val || 0).toLocaleString(undefined, { maximumFractionDigits: 0 })}`;
@@ -28,12 +29,14 @@ function fmtUsd(val) {
 
 export default function DecisionsView({
   theme = 'light',
+  nodes = [],
   activeRun,
   busyAction,
   onApprove,
   onReject,
   onRollback,
 }) {
+  const nodesByCode = Object.fromEntries(nodes.map((n) => [n.code, n]));
   const [whFormat, setWhFormat] = useState('slack');
   const [whPreview, setWhPreview] = useState(null);
   const [whUrl, setWhUrl] = useState('');
@@ -232,6 +235,18 @@ export default function DecisionsView({
                   ? `${r.selected_option.label} (${r.selected_option.total_transit_days} days · ${Math.round(r.selected_option.total_distance_km).toLocaleString()} km)`
                   : r.arbiter_verdict}
               </p>
+
+              {/* project44-style Vertical Multimodal Route Timeline */}
+              {r.selected_strategy === 'split_shipment' && r.split_plan ? (
+                <div className="space-y-2">
+                  <RouteTimeline option={r.split_plan.urgent_option} previousRoute={r.previous_route} blockedNodes={activeRun.blocked_nodes || []} nodesByCode={nodesByCode} />
+                  <RouteTimeline option={r.split_plan.bulk_option} previousRoute={r.previous_route} blockedNodes={activeRun.blocked_nodes || []} nodesByCode={nodesByCode} />
+                </div>
+              ) : (
+                r.selected_option && (
+                  <RouteTimeline option={r.selected_option} previousRoute={r.previous_route} blockedNodes={activeRun.blocked_nodes || []} nodesByCode={nodesByCode} />
+                )
+              )}
 
               <div className="flex flex-wrap gap-1.5">
                 {checks.map((c) => (

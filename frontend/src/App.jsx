@@ -12,12 +12,15 @@ import {
   HelpCircle,
   History,
   LayoutDashboard,
+  LogOut,
+  Map as MapIcon,
   Menu,
   Moon,
   Network,
   Package,
   Play,
   RefreshCw,
+  Satellite,
   SlidersHorizontal,
   Sparkles,
   Sun,
@@ -27,6 +30,7 @@ import {
 import {
   approveRun,
   fetchAuditLog,
+  fetchCurrentUser,
   fetchHealth,
   fetchLiveHazards,
   fetchLiveNews,
@@ -35,6 +39,7 @@ import {
   fetchPresets,
   fetchRun,
   fetchRuns,
+  logoutUser,
   refreshAllLiveFeeds,
   rejectRun,
   rollbackRun,
@@ -42,6 +47,8 @@ import {
   subscribeRunStream,
 } from './api/client.js';
 import WorldMap from './components/WorldMap.jsx';
+import LeafletMap from './components/LeafletMap.jsx';
+import AuthPage from './components/AuthPage.jsx';
 import AgentTracePanel from './components/AgentTracePanel.jsx';
 import DecisionsView from './components/DecisionsView.jsx';
 import LiveSignalsView from './components/LiveSignalsView.jsx';
@@ -75,6 +82,10 @@ const NAV_ITEMS = [...PRIMARY_NAV, ...MORE_NAV];
 
 export default function App() {
   const [theme, setTheme] = useState(() => localStorage.getItem('rm-theme') || 'light');
+  const [authToken, setAuthToken] = useState(() => localStorage.getItem('rm-token') || '');
+  const [user, setUser] = useState(null);
+  const [authChecked, setAuthChecked] = useState(() => !localStorage.getItem('rm-token'));
+  const [mapEngine, setMapEngine] = useState('globe'); // 'globe' | 'leaflet'
   const [nav, setNav] = useState('overview');
   const [mobileMenu, setMobileMenu] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
@@ -117,6 +128,43 @@ export default function App() {
     }
     localStorage.setItem('rm-theme', theme);
   }, [theme]);
+
+  useEffect(() => {
+    const tok = localStorage.getItem('rm-token');
+    if (!tok) {
+      setAuthChecked(true);
+      return;
+    }
+    fetchCurrentUser(tok)
+      .then((u) => {
+        setUser(u);
+        setAuthToken(tok);
+      })
+      .catch(() => {
+        localStorage.removeItem('rm-token');
+        setAuthToken('');
+        setUser(null);
+      })
+      .finally(() => setAuthChecked(true));
+  }, []);
+
+  const handleAuthenticated = ({ token, user: nextUser }) => {
+    localStorage.setItem('rm-token', token);
+    setAuthToken(token);
+    setUser(nextUser);
+    setNav('overview');
+  };
+
+  const handleSignOut = async () => {
+    try {
+      await logoutUser();
+    } catch {
+      // ignore
+    }
+    localStorage.removeItem('rm-token');
+    setAuthToken('');
+    setUser(null);
+  };
 
   const loadWorkspace = useCallback(async () => {
     setError('');
@@ -291,6 +339,25 @@ export default function App() {
     (p) => p.risk_level === 'severe' || p.risk_level === 'elevated' || p.risk_level === 'advisory'
   );
 
+  if (!authChecked) {
+    return (
+      <div className="flex min-h-screen items-center justify-center text-xs font-bold" style={{ color: 'var(--rm-text-muted)' }}>
+        Loading RouteMind...
+      </div>
+    );
+  }
+
+  if (!user || !authToken) {
+    return <AuthPage theme={theme} setTheme={setTheme} onAuthenticated={handleAuthenticated} />;
+  }
+
+  const userInitials = (user.name || 'U')
+    .split(' ')
+    .map((p) => p[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+
   return (
     <div className="flex min-h-screen flex-col" style={{ color: 'var(--rm-text)' }}>
       {/* Sleek Full-Width Top Navigation Bar (Deep Botanical Teal in Light / Warm Carbon in Dark) */}
@@ -432,12 +499,38 @@ export default function App() {
             <button
               onClick={handleRefreshFeeds}
               disabled={refreshing}
-              className="flex h-8 w-8 items-center justify-center rounded-full border transition hover:opacity-80 disabled:opacity-50"
+              className="hidden sm:flex h-8 w-8 items-center justify-center rounded-full border transition hover:opacity-80 disabled:opacity-50"
               style={{ borderColor: 'var(--rm-sb-border)', color: 'var(--rm-sb-text)' }}
               title="Sync live feeds"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} />
             </button>
+
+            {/* User Pill + Sign Out */}
+            <div
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-full border py-0.5 pl-1 pr-2"
+              style={{ borderColor: 'var(--rm-sb-border)', backgroundColor: 'rgba(255,255,255,0.08)' }}
+              title={`${user.name} (${user.email})`}
+            >
+              <span
+                className="flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-extrabold"
+                style={{ backgroundColor: user.is_demo ? '#fbbf24' : '#5eead4', color: '#0d2624' }}
+              >
+                {userInitials}
+              </span>
+              <span className="hidden lg:inline max-w-[92px] truncate text-[11px] font-bold" style={{ color: 'var(--rm-sb-text)' }}>
+                {user.is_demo ? 'Demo' : user.name.split(' ')[0]}
+              </span>
+              <button
+                onClick={handleSignOut}
+                className="ml-0.5 opacity-75 hover:opacity-100"
+                style={{ color: 'var(--rm-sb-text)' }}
+                title="Sign out"
+                aria-label="Sign out"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+              </button>
+            </div>
 
             <button
               onClick={() => setMobileMenu((v) => !v)}
@@ -456,7 +549,7 @@ export default function App() {
         {/* Compact Scrollable Tablet/Mobile Pill Row */}
         {mobileMenu && (
           <div className="flex flex-wrap gap-1.5 border-t px-4 py-3 xl:hidden" style={{ borderColor: 'var(--rm-sb-border)' }}>
-            {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
+              {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
               const active = nav === id;
               return (
                 <button
@@ -473,14 +566,20 @@ export default function App() {
                 </button>
               );
             })}
+            <button
+              onClick={handleSignOut}
+              className="inline-flex items-center gap-1.5 rounded-full border border-rose-400/50 px-3 py-1.5 text-xs font-bold text-rose-200"
+            >
+              <LogOut className="h-3.5 w-3.5" /> Sign Out ({user.is_demo ? 'Demo' : user.name.split(' ')[0]})
+            </button>
           </div>
         )}
       </header>
 
-      {/* Full-Width Main Content with Smooth Page Entrance */}
+      {/* Full-Width Main Content with Smooth Page Entrance (+ bottom pad for mobile app nav) */}
       <main
         key={nav}
-        className="rm-page-enter mx-auto w-full max-w-[1520px] flex-1 space-y-5 p-4 sm:p-6"
+        className="rm-page-enter mx-auto w-full max-w-[1520px] flex-1 space-y-5 p-4 pb-24 sm:p-6 lg:pb-6"
         onClick={() => moreOpen && setMoreOpen(false)}
       >
         {error && (
@@ -493,6 +592,7 @@ export default function App() {
           {nav === 'overview' && (
             <OverviewView
               theme={theme}
+              user={user}
               network={network}
               hazards={hazards}
               weather={weather}
@@ -672,19 +772,61 @@ export default function App() {
                 )}
               </div>
 
-              {/* Step 2: 3D Globe + Route Strip | Live 5-Agent Log */}
+              {/* Step 2: Dual Map Engine (3D Globe OR Google-Maps-style Satellite/Terrain Leaflet) | Live 5-Agent Log */}
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div
+                  className="inline-flex items-center rounded-xl border p-1"
+                  style={{ borderColor: 'var(--rm-border-strong)', backgroundColor: 'var(--rm-surface)' }}
+                >
+                  <button
+                    onClick={() => setMapEngine('globe')}
+                    className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition"
+                    style={mapEngine === 'globe' ? { backgroundColor: 'var(--rm-sidebar)', color: '#5eead4' } : { color: 'var(--rm-text-muted)' }}
+                  >
+                    <Globe2 className="h-3.5 w-3.5" /> 3D Globe
+                  </button>
+                  <button
+                    onClick={() => setMapEngine('leaflet')}
+                    className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition"
+                    style={mapEngine === 'leaflet' ? { backgroundColor: 'var(--rm-accent)', color: '#ffffff' } : { color: 'var(--rm-text-muted)' }}
+                  >
+                    <Satellite className="h-3.5 w-3.5" /> Satellite · Terrain · Street
+                  </button>
+                </div>
+                <span className="text-[11px] font-medium inline-flex items-center gap-1.5" style={{ color: 'var(--rm-text-muted)' }}>
+                  <MapIcon className="h-3.5 w-3.5" />
+                  {mapEngine === 'globe'
+                    ? 'Interactive Web-free 3D vector globe · Official India boundary'
+                    : 'Esri Satellite, OpenTopoMap Terrain, Hybrid, Street & Dark Ops + Hub Search'}
+                </span>
+              </div>
+
               <div className="grid gap-5 xl:grid-cols-12">
                 <div className="xl:col-span-8">
-                  <WorldMap
-                    theme={theme}
-                    nodes={network?.nodes || []}
-                    lanes={network?.lanes || []}
-                    hazards={hazards?.events || []}
-                    weatherPorts={weather?.ports || []}
-                    activeRun={activeRun}
-                    onInvestigateHazard={handleInvestigateHazard}
-                    onSimulateNodeOutage={handleSimulateNodeOutage}
-                  />
+                  {mapEngine === 'globe' ? (
+                    <WorldMap
+                      theme={theme}
+                      nodes={network?.nodes || []}
+                      lanes={network?.lanes || []}
+                      hazards={hazards?.events || []}
+                      weatherPorts={weather?.ports || []}
+                      activeRun={activeRun}
+                      onInvestigateHazard={handleInvestigateHazard}
+                      onSimulateNodeOutage={handleSimulateNodeOutage}
+                    />
+                  ) : (
+                    <LeafletMap
+                      theme={theme}
+                      nodes={network?.nodes || []}
+                      lanes={network?.lanes || []}
+                      hazards={hazards?.events || []}
+                      weatherPorts={weather?.ports || []}
+                      activeRun={activeRun}
+                      onInvestigateHazard={handleInvestigateHazard}
+                      onSimulateNodeOutage={handleSimulateNodeOutage}
+                      onSwitchToGlobe={() => setMapEngine('globe')}
+                    />
+                  )}
                 </div>
                 <div className="xl:col-span-4">
                   <AgentTracePanel traces={liveTraces} running={runInProgress} activeRun={activeRun} />
@@ -715,7 +857,7 @@ export default function App() {
           )}
 
           {nav === 'decisions' && (
-            <DecisionsView theme={theme} activeRun={activeRun} busyAction={busyAction} onApprove={handleApprove} onReject={handleReject} onRollback={handleRollback} />
+            <DecisionsView theme={theme} nodes={network?.nodes || []} activeRun={activeRun} busyAction={busyAction} onApprove={handleApprove} onReject={handleReject} onRollback={handleRollback} />
           )}
 
           {nav === 'compare' && <RouteCompareView theme={theme} nodes={network?.nodes || []} />}
@@ -733,6 +875,7 @@ export default function App() {
               hazards={hazards}
               weather={weather}
               news={news}
+              nodes={network?.nodes || []}
               refreshing={refreshing}
               onRefresh={handleRefreshFeeds}
               onInvestigateHazard={handleInvestigateHazard}
@@ -750,6 +893,44 @@ export default function App() {
 
       <GuideModal open={guideOpen} onClose={() => setGuideOpen(false)} onStartDemo={() => handlePreset('suez_blockage')} />
       <CopilotDrawer open={copilotOpen} onClose={() => setCopilotOpen(false)} activeRun={activeRun} />
+
+      {/* Mobile App-Style Fixed Bottom Navigation Dock (visible on phones & tablets < lg) */}
+      <nav
+        aria-label="Mobile navigation"
+        className="rm-mobile-nav fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t px-1 pt-1.5 backdrop-blur-md lg:hidden"
+      >
+        {[
+          { id: 'overview', label: 'Home', icon: LayoutDashboard },
+          { id: 'map', label: 'Map', icon: Globe2 },
+          { id: 'signals', label: 'Alerts', icon: Activity },
+          { id: 'decisions', label: 'Decide', icon: ClipboardCheck },
+          { id: '__more', label: 'More', icon: Menu },
+        ].map(({ id, label, icon: Icon }) => {
+          const active = id === '__more' ? mobileMenu : nav === id;
+          return (
+            <button
+              key={id}
+              onClick={() => {
+                if (id === '__more') {
+                  setMobileMenu((v) => !v);
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                } else {
+                  setNav(id);
+                  setMobileMenu(false);
+                }
+              }}
+              className="relative flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[10px] font-bold transition"
+              style={{ color: active ? '#5eead4' : 'var(--rm-sb-muted)' }}
+            >
+              <Icon className="h-5 w-5" />
+              <span>{label}</span>
+              {id === 'decisions' && activeRun?.status === 'awaiting_approval' && (
+                <span className="absolute right-4 top-1 h-2 w-2 rounded-full bg-amber-400" />
+              )}
+            </button>
+          );
+        })}
+      </nav>
     </div>
   );
 }

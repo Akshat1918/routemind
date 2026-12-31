@@ -319,6 +319,7 @@ def get_transparency_report() -> TransparencyResponse:
             {"component": "React, Vite, Tailwind CSS, Lucide Icons", "license": "MIT / ISC", "purpose": "Command-center web UI & styling"},
             {"component": "d3-geo, topojson-client, world-atlas (Natural Earth)", "license": "ISC / Public Domain", "purpose": "Client-side 60 FPS 3D orthographic globe & 2D map geometry"},
             {"component": "Data{Meet} Maps (india-composite.geojson, simplified)", "license": "CC BY 4.0", "purpose": "Official complete composite India boundary including Jammu & Kashmir and Ladakh"},
-            {"component": "Recharts", "license": "MIT", "purpose": "Cost, SLA & evaluation benchmark charts"},
+            {"component": "Leaflet + Esri World Imagery + OpenStreetMap + OpenTopoMap + CARTO", "license": "BSD-2 / ODbL / CC BY-SA / Esri Attribution", "purpose": "Interactive Satellite, Hybrid, Terrain/Topo, Street & Dark basemap layers (keyless)"},
+            {"component": "Recharts", "license": "MIT", "purpose": "Cost, SLA, Treemap heatmap & evaluation benchmark charts"},
         ],
     )

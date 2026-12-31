@@ -218,3 +218,25 @@ body {
 .rm-cta-glow {
   animation: rmSoftGlow 3.2s ease-in-out infinite;
 }
+
+/* Mobile bottom navigation safe-area & Leaflet theme polish */
+.rm-mobile-nav {
+  background-color: var(--rm-sidebar);
+  border-color: var(--rm-sb-border);
+  padding-bottom: max(0.45rem, env(safe-area-inset-bottom));
+  box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.16);
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 14px !important;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22) !important;
+}
+.leaflet-container {
+  font-family: "Plus Jakarta Sans", Inter, ui-sans-serif, system-ui, sans-serif !important;
+}
+.leaflet-control-attribution {
+  font-size: 9px !important;
+  background: rgba(255, 255, 255, 0.72) !important;
+  padding: 1px 6px !important;
+  border-radius: 6px 0 0 0 !important;
+}

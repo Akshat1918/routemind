@@ -12,7 +12,9 @@ Built for the **Zyrelyx Global AI Hackathon** (Submission Deadline: Dec 31, 2026
 ## Key Highlights
 
 - **6 Real Live Public Feeds (Zero Mock Feeds):** Ingests live data from **NASA EONET v3**, **USGS Earthquakes**, **GDACS (UN/EC) RSS**, **Open-Meteo Weather & Marine** across **35 verified UN/LOCODE global ports**, and **gCaptain + FreightWaves maritime news RSS** with clickable verification URLs, HTTP statuses, and latency telemetry.
-- **60 FPS 3D Interactive Globe & 2D Map:** HiDPI `<canvas>` orthographic globe (`d3-geo` + `world-atlas` Natural Earth + **official Data{Meet} Maps composite India boundary**, CC BY 4.0) with drag-to-rotate inertia, scroll zoom up to `7.5×`, zoom-aware country labels, quick fly-to regions, lane hover tooltips, node full-name hover popups, pinned port inspector with 1-click *Simulate Outage*, dual split-shipment route strips, elevated 3D great-circle flight arcs, glowing cargo packets, and 1-click PNG export.
+- **60 FPS 3D Globe + Google-Maps-Style Satellite & Terrain Map:** Switch instantly between the HiDPI `<canvas>` orthographic **3D Globe** (`d3-geo` + `world-atlas` + **official Data{Meet} Maps composite India boundary**, CC BY 4.0) and a **keyless Leaflet slippy map** offering **Satellite** (Esri World Imagery), **Hybrid** (Imagery + labels), **Terrain/Topo** (OpenTopoMap), **Street** (CARTO Voyager), and **Dark Ops** layers — with hub search, vertical mode-layer rail, fullscreen, scale bar, live lat/lon cursor readout, and 1-click PNG export on the globe.
+- **Real Auth + 1-Click Instant Demo:** Backend-backed Sign Up / Sign In (`POST /api/auth/signup`, `POST /api/auth/login`, salted `scrypt` password hashing + HMAC-SHA256 bearer tokens) plus a prominent **Explore Instant Live Demo** guest mode (`POST /api/auth/demo`).
+- **Best-in-Class Blended Command UI (Light, Dark & Mobile App Dock):** Combines a calm greeting & impact strip, **Cargo Exposure Treemap** heatmap, segmented live severity bar, **1–20 Incident Risk Score** table with a slide-over **affected-hubs drawer**, **vertical multimodal route timeline** in Decisions, **Top Bottleneck (SPOF)** BOM callout, warm botanical Light / Carbon Dark themes, and a fixed **mobile bottom tab bar** for phone-sized screens.
 - **Real Multi-Agent Orchestration:** `Sentinel` → `Cartographer` → parallel **Ocean / Air / Rail & Intermodal Carrier Swarm** (`asyncio.gather`) → `Arbiter` Guardrail Critic (max 2 retry loops + split-shipment recovery) → `Dispatcher` (HITL approval gate, rollback snapshots, Markdown audit packet).
 - **Live SSE Streaming Trace Waterfall:** Every agent step streams in real time over Server-Sent Events (`text/event-stream`), showing parallel groups, latency, retry loops, `LLM` / `FALLBACK` / `TOOL` badges, and expandable tool JSON I/O.
 - **Multi-Turn "Ask RouteMind" Copilot & Guarded Webhooks:** Run-grounded Q&A drawer (`POST /api/runs/{id}/ask`) plus Slack/Discord/Generic webhook alert preview & SSRF-guarded outbound delivery (`POST /api/runs/{id}/webhook` — HTTPS only, blocks private/loopback/link-local IPs).
@@ -116,7 +118,7 @@ Open **http://localhost:8000** — FastAPI serves both the API (`/api/*`, `/docs
 ## Running Tests & Verification
 
 ```bash
-# Full backend unit + integration suite (28 tests)
+# Full backend unit + integration suite (29 tests)
 cd backend && .venv/bin/python -m pytest -v
 
 # Frontend production build
@@ -171,4 +173,6 @@ Required disclosure per Zyrelyx Global AI Hackathon rules:
 - **License:** MIT ([LICENSE](LICENSE)).
 - **Reference Data & Maps:** UN/LOCODE & IATA hub coordinates; UK DEFRA/DESNZ 2024/2025 GHG Conversion Factors for freight transport; Natural Earth country boundaries (`world-atlas`); Data{Meet} Maps `india-composite.geojson` (CC BY 4.0, simplified locally) for official complete India boundaries including Jammu & Kashmir, Ladakh, and Arunachal Pradesh.
 - **Backend Libraries:** FastAPI, Uvicorn, Pydantic v2, pydantic-settings, SQLAlchemy, NetworkX, `httpx`, `truststore`, `google-genai`, `python-multipart`, `pytest`, `pytest-asyncio`.
-- **Frontend Libraries:** React, Vite, Tailwind CSS, `d3-geo`, `topojson-client`, `world-atlas`, Recharts, `lucide-react`.
+- **Frontend Libraries:** React, Vite, Tailwind CSS, Leaflet, `d3-geo`, `topojson-client`, `world-atlas`, Recharts, `lucide-react`.
+- **Map Tile Layers (keyless):** Esri World Imagery (Satellite), OpenStreetMap / CARTO (Street, Hybrid labels, Dark Ops), and OpenTopoMap (Terrain/Topo).
+- **Auth Cryptography:** Python stdlib salted `hashlib.scrypt` password hashing + HMAC-SHA256 signed bearer tokens (set `AUTH_SECRET` env var in production).

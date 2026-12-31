@@ -25,6 +25,9 @@ class Settings(BaseSettings):
     gemini_api_key: str = ""
     gemini_model: str = "gemini-3.5-flash-lite"
 
+    # Auth token signing secret (set AUTH_SECRET in production for persistence across restarts)
+    auth_secret: str = ""
+
     model_config = SettingsConfigDict(
         env_file=(_BACKEND_ENV, ".env"),
         env_file_encoding="utf-8",

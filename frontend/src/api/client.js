@@ -114,6 +114,18 @@ export const previewRunWebhook = (runId, format = 'generic') =>
 export const dispatchRunWebhook = (runId, payload) =>
   request(`/api/runs/${encodeURIComponent(runId)}/webhook`, { method: 'POST', body: JSON.stringify(payload) });
 
+// Auth & Demo guest sessions (salted scrypt + HMAC bearer token)
+export const signupUser = (payload) =>
+  request('/api/auth/signup', { method: 'POST', body: JSON.stringify(payload) });
+export const loginUser = (payload) =>
+  request('/api/auth/login', { method: 'POST', body: JSON.stringify(payload) });
+export const startDemoSession = () =>
+  request('/api/auth/demo', { method: 'POST' });
+export const fetchCurrentUser = (token) =>
+  request('/api/auth/me', { headers: { Authorization: `Bearer ${token}` } });
+export const logoutUser = () =>
+  request('/api/auth/logout', { method: 'POST' });
+
 export function subscribeRunStream(runId, { onTrace, onCompleted, onError }) {
   const source = new EventSource(`${API_BASE}/api/runs/${encodeURIComponent(runId)}/stream`);
   source.addEventListener('trace_step', (e) => {
