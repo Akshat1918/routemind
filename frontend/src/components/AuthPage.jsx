@@ -3,7 +3,6 @@ import {
   ArrowRight,
   Eye,
   EyeOff,
-  Globe2,
   Lock,
   Mail,
   Moon,
@@ -15,6 +14,7 @@ import {
   Building2,
 } from 'lucide-react';
 import { loginUser, signupUser, startDemoSession } from '../api/client.js';
+import RouteMindLogo from './RouteMindLogo.jsx';
 
 export default function AuthPage({ theme, setTheme, onAuthenticated }) {
   const [mode, setMode] = useState('login'); // 'login' | 'signup'
@@ -70,12 +70,7 @@ export default function AuthPage({ theme, setTheme, onAuthenticated }) {
       {/* Slim Top Utility Bar */}
       <div className="mx-auto flex w-full max-w-[1320px] items-center justify-between px-4 py-4 sm:px-6">
         <div className="flex items-center gap-2.5">
-          <div
-            className="flex h-9 w-9 items-center justify-center rounded-xl shadow-sm"
-            style={{ backgroundColor: 'var(--rm-sidebar)', color: '#5eead4' }}
-          >
-            <Globe2 className="h-5 w-5" />
-          </div>
+          <RouteMindLogo size={38} className="shadow-md" />
           <div>
             <p className="text-sm font-extrabold tracking-tight leading-none">RouteMind</p>
             <p className="text-[10px] font-semibold" style={{ color: 'var(--rm-text-muted)' }}>

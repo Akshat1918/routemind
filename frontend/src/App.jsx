@@ -49,6 +49,7 @@ import {
 import WorldMap from './components/WorldMap.jsx';
 import LeafletMap from './components/LeafletMap.jsx';
 import AuthPage from './components/AuthPage.jsx';
+import RouteMindLogo from './components/RouteMindLogo.jsx';
 import AgentTracePanel from './components/AgentTracePanel.jsx';
 import DecisionsView from './components/DecisionsView.jsx';
 import LiveSignalsView from './components/LiveSignalsView.jsx';
@@ -371,12 +372,7 @@ export default function App() {
             onClick={() => { setNav('overview'); setMoreOpen(false); }}
             className="flex shrink-0 items-center gap-2.5 text-left transition hover:opacity-90"
           >
-            <div
-              className="flex h-9 w-9 items-center justify-center rounded-xl shadow-sm"
-              style={{ backgroundColor: 'var(--rm-sb-active-text)', color: '#0d2624' }}
-            >
-              <Globe2 className="h-5 w-5" />
-            </div>
+            <RouteMindLogo size={36} className="shadow-sm" />
             <div className="hidden sm:block">
               <p className="text-sm font-extrabold leading-none tracking-tight" style={{ color: 'var(--rm-sb-text)' }}>
                 RouteMind
