@@ -799,7 +799,7 @@ export default function App() {
                 <span className="text-[11px] font-medium inline-flex items-center gap-1.5" style={{ color: 'var(--rm-text-muted)' }}>
                   <MapIcon className="h-3.5 w-3.5" />
                   {mapEngine === 'globe'
-                    ? 'Interactive Web-free 3D vector globe · Official India boundary'
+                    ? 'Interactive WebGL-free 3D vector globe · Official India boundary'
                     : 'Esri Satellite, OpenTopoMap Terrain, Hybrid, Street & Dark Ops + Hub Search'}
                 </span>
               </div>
