@@ -9,6 +9,7 @@ from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
 from fastapi.responses import PlainTextResponse
 from sqlalchemy.orm import Session
 
+from app.data.seed_network import reset_starter_shipments
 from app.database import get_db
 from app.engine.graph import (
     compute_blast_radius,
@@ -91,6 +92,13 @@ def get_network_snapshot(db: Session = Depends(get_db)) -> NetworkSnapshotRespon
             "sample_shipments": sum(1 for s in shipments if s.badge == "MODEL"),
         },
     )
+
+
+@network_router.post("/reset-demo")
+def reset_demo_data(db: Session = Depends(get_db)) -> dict[str, int | str]:
+    """Restore starter MODEL sample shipments to their original routes without removing USER uploads."""
+    counts = reset_starter_shipments(db)
+    return {"status": "ok", **counts}
 
 
 @network_router.get("/emission-factors", response_model=list[EmissionFactorRef])
@@ -245,10 +253,16 @@ def create_shipment(req: ShipmentCreateRequest, db: Session = Depends(get_db)) -
     return shipment_to_schema(row)
 
 
+_MAX_UPLOAD_BYTES = 2 * 1024 * 1024  # 2 MB
+_MAX_UPLOAD_ROWS = 500
+
+
 @shipments_router.post("/upload", response_model=ShipmentUploadResponse)
 async def upload_shipments(file: UploadFile = File(...), db: Session = Depends(get_db)) -> ShipmentUploadResponse:
     """Upload real user shipments via CSV or JSON; validates every row and tags imported records USER."""
-    raw_bytes = await file.read()
+    raw_bytes = await file.read(_MAX_UPLOAD_BYTES + 1)
+    if len(raw_bytes) > _MAX_UPLOAD_BYTES:
+        raise HTTPException(status_code=413, detail="Uploaded file exceeds the 2 MB limit.")
     text = raw_bytes.decode("utf-8-sig", errors="replace").strip()
     if not text:
         raise HTTPException(status_code=400, detail="Uploaded file is empty.")
@@ -264,6 +278,9 @@ async def upload_shipments(file: UploadFile = File(...), db: Session = Depends(g
     else:
         reader = csv.DictReader(io.StringIO(text))
         rows = [dict(r) for r in reader]
+
+    if len(rows) > _MAX_UPLOAD_ROWS:
+        raise HTTPException(status_code=400, detail=f"Too many rows ({len(rows)}); max is {_MAX_UPLOAD_ROWS} shipments per upload.")
 
     nodes, _, _, _ = load_twin_state(db)
     imported_ids: list[str] = []

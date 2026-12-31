@@ -1,5 +1,8 @@
 # RouteMind — Autonomous Supply Chain Disruption & Rerouting Platform
 
+[![CI](https://github.com/Akshat1918/routemind/actions/workflows/ci.yml/badge.svg)](https://github.com/Akshat1918/routemind/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-0f766e.svg)](LICENSE)
+
 Built for the **Zyrelyx Global AI Hackathon** (Submission Deadline: Dec 31, 2026 @ 8:45 PM IST).
 
 **RouteMind** monitors **real live global hazards, marine weather, and maritime news**, maps blast radius across a multi-tier global supply graph (**50 verified hubs**, **35 live-monitored ports**, **216 directed multi-modal lanes**, **11 BOM dependencies**), orchestrates a **5-agent AI team** with parallel carrier quoting and a Critic/retry loop, enforces hard business & safety guardrails (budget, SLA, cold-chain, hazmat, capacity, reliability, Scope 3 CO₂e), and executes or escalates reroutes with **Human-in-the-Loop (HITL) control, atomic rollback snapshots, webhook alerting, and exportable audit packets**.
@@ -15,7 +18,8 @@ Built for the **Zyrelyx Global AI Hackathon** (Submission Deadline: Dec 31, 2026
 - **Multi-Turn "Ask RouteMind" Copilot & Guarded Webhooks:** Run-grounded Q&A drawer (`POST /api/runs/{id}/ask`) plus Slack/Discord/Generic webhook alert preview & SSRF-guarded outbound delivery (`POST /api/runs/{id}/webhook` — HTTPS only, blocks private/loopback/link-local IPs).
 - **Executive Dashboard, BOM Graph & Route Compare:** Default landing Overview dashboard, interactive multi-tier Supplier → Hub → Factory/DC BOM cascade graph, Sea vs. Air vs. Rail port-to-port comparator with UK DEFRA CO₂e math, and warm Light / Dark mode toggle with responsive top pill navigation.
 - **Real Verified Emissions Math:** Scope 3 CO₂e calculated from published **UK DEFRA/DESNZ 2024/2025** conversion factors (`ocean: 16.12`, `rail: 27.79`, `road: 102.6`, `air w/ RF: 899.39 g CO₂e/tonne-km`).
-- **Real CSV/JSON Shipment Upload:** Operators can download a CSV template, add orders via modal, or upload their own real shipments (tagged `USER`) alongside clearly labeled starter samples (`MODEL`).
+- **Real CSV/JSON Shipment Upload & Demo Reset:** Operators can download a CSV template, add orders via modal, upload real shipments (`USER`, guarded at `2 MB` / `500 rows`), or click **Reset Demo** (`POST /api/network/reset-demo`) to restore `MODEL` starter orders without touching `USER` uploads.
+- **Production Hardening:** Per-IP sliding-window rate limits on `/api/runs` & `/api/runs/{id}/ask`, SSRF-guarded HTTPS webhooks (blocking IPv4, loopback, link-local & IPv4-mapped IPv6 targets), safe async failure finalization (`failed` status instead of hanging SSE), and `$PORT`-aware Docker startup.
 - **Isolated Read-Only Eval Sandbox:** Benchmarks `RouteMind` vs. **Do-Nothing Wait** and **Naive Shortest-Path** baselines live without mutating SQLite state.
 
 ---
@@ -112,7 +116,7 @@ Open **http://localhost:8000** — FastAPI serves both the API (`/api/*`, `/docs
 ## Running Tests & Verification
 
 ```bash
-# Full backend unit + integration suite (26 tests)
+# Full backend unit + integration suite (28 tests)
 cd backend && .venv/bin/python -m pytest -v
 
 # Frontend production build
@@ -137,7 +141,7 @@ routemind/
 │   │   ├── engine/              # graph (NetworkX), pricing (DEFRA CO₂e), constraints, evaluator
 │   │   ├── agents/              # llm, presets, sentinel, cartographer, optimizer, arbiter, dispatcher, copilot, orchestrator
 │   │   └── routers/             # live, network (+ shipments upload), runs (+ SSE & webhooks), eval (+ transparency)
-│   ├── tests/                   # test_connectors, test_engine, test_agents, test_eval, test_extensions (26 tests)
+│   ├── tests/                   # test_connectors, test_engine, test_agents, test_eval, test_extensions (28 tests)
 │   ├── .env.example
 │   └── requirements.txt
 ├── frontend/
@@ -163,7 +167,8 @@ routemind/
 Required disclosure per Zyrelyx Global AI Hackathon rules:
 
 - **Foundation Model / AI SDK:** Google Gemini (`gemini-3.5-flash-lite`, optional via `GEMINI_API_KEY`) accessed through the official `google-genai` Interactions API. Explicit `deterministic_fallback` is used whenever unconfigured or unavailable.
-- **Live Public APIs & Feeds (keyless):** NASA EONET v3, USGS Earthquake Hazards GeoJSON, GDACS (UN/EC) RSS, Open-Meteo Weather & Marine APIs, gCaptain RSS, FreightWaves RSS.
+- **Live Public APIs & Feeds (keyless — 7 endpoints):** NASA EONET v3, USGS Earthquake Hazards GeoJSON, GDACS (UN/EC) RSS, Open-Meteo Weather API, Open-Meteo Marine API, gCaptain RSS, and FreightWaves RSS.
+- **License:** MIT ([LICENSE](LICENSE)).
 - **Reference Data & Maps:** UN/LOCODE & IATA hub coordinates; UK DEFRA/DESNZ 2024/2025 GHG Conversion Factors for freight transport; Natural Earth country boundaries (`world-atlas`); Data{Meet} Maps `india-composite.geojson` (CC BY 4.0, simplified locally) for official complete India boundaries including Jammu & Kashmir, Ladakh, and Arunachal Pradesh.
 - **Backend Libraries:** FastAPI, Uvicorn, Pydantic v2, pydantic-settings, SQLAlchemy, NetworkX, `httpx`, `truststore`, `google-genai`, `python-multipart`, `pytest`, `pytest-asyncio`.
 - **Frontend Libraries:** React, Vite, Tailwind CSS, `d3-geo`, `topojson-client`, `world-atlas`, Recharts, `lucide-react`.

@@ -1,6 +1,7 @@
 """5-agent disruption runs, real-time SSE trace streaming, HITL approvals, rollbacks & audit export API."""
 
 import asyncio
+from collections import defaultdict, deque
 from datetime import datetime, timezone
 import ipaddress
 import json
@@ -9,7 +10,7 @@ import time
 from urllib.parse import urlparse
 import uuid
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request
 from fastapi.responses import PlainTextResponse, StreamingResponse
 from sqlalchemy.orm import Session
 
@@ -38,10 +39,56 @@ from app.schemas import (
 router = APIRouter(prefix="/api/runs", tags=["agent-runs"])
 
 
+class _SlidingWindowRateLimiter:
+    """Lightweight per-IP sliding-window limiter protecting live LLM/agent routes."""
+
+    def __init__(self, max_requests: int, window_seconds: float) -> None:
+        self.max_requests = max_requests
+        self.window_seconds = window_seconds
+        self._hits: dict[str, deque[float]] = defaultdict(deque)
+
+    def check(self, request: Request) -> None:
+        client_ip = (request.client.host if request.client else "unknown") or "unknown"
+        now = time.monotonic()
+        bucket = self._hits[client_ip]
+        cutoff = now - self.window_seconds
+        while bucket and bucket[0] < cutoff:
+            bucket.popleft()
+        if len(bucket) >= self.max_requests:
+            raise HTTPException(
+                status_code=429,
+                detail=f"Rate limit exceeded ({self.max_requests} requests per {int(self.window_seconds)}s). Please wait and retry.",
+            )
+        bucket.append(now)
+
+
+_run_limiter = _SlidingWindowRateLimiter(max_requests=20, window_seconds=60.0)
+_copilot_limiter = _SlidingWindowRateLimiter(max_requests=30, window_seconds=60.0)
+
+
 def _run_in_background(run_id: str, req: CreateRunRequest) -> None:
     async def _runner():
         with SessionLocal() as bg_db:
-            await execute_incident_run(bg_db, req, run_id=run_id)
+            try:
+                await execute_incident_run(bg_db, req, run_id=run_id)
+            except Exception as exc:
+                row = bg_db.query(IncidentRun).filter(IncidentRun.id == run_id).first()
+                if row:
+                    row.status = "failed"
+                    row.executive_summary = f"Run failed safely due to an internal error: {type(exc).__name__}: {exc}"
+                    row.completed_at = datetime.now(timezone.utc)
+                    bg_db.add(
+                        AuditEvent(
+                            run_id=run_id,
+                            event_type="run_failed",
+                            actor="orchestrator",
+                            detail=f"{type(exc).__name__}: {exc}",
+                        )
+                    )
+                    bg_db.commit()
+                    schema = load_run_schema(bg_db, run_id)
+                    if schema:
+                        event_bus.publish(run_id, "run_completed", schema.model_dump())
 
     asyncio.run(_runner())
 
@@ -78,11 +125,13 @@ def list_runs(limit: int = Query(default=30, ge=1, le=100), db: Session = Depend
 @router.post("", response_model=IncidentRunSchema)
 async def create_run(
     req: CreateRunRequest,
+    request: Request,
     background_tasks: BackgroundTasks,
     async_mode: bool = Query(default=False, description="If true, starts run asynchronously for live SSE streaming."),
     db: Session = Depends(get_db),
 ) -> IncidentRunSchema:
     """Trigger the 5-agent disruption & rerouting orchestrator."""
+    _run_limiter.check(request)
     if not async_mode:
         return await execute_incident_run(db, req)
 
@@ -275,17 +324,19 @@ def _validate_public_https_url(raw_url: str) -> str:
     try:
         infos = socket.getaddrinfo(host, None)
         for info in infos:
-            ip = ipaddress.ip_address(info[4][0])
-            if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved or ip.is_multicast:
-                raise HTTPException(status_code=400, detail=f"Private/non-public webhook IP ({ip}) is blocked.")
+            raw_ip = ipaddress.ip_address(info[4][0])
+            ip = raw_ip.ipv4_mapped if isinstance(raw_ip, ipaddress.IPv6Address) and raw_ip.ipv4_mapped else raw_ip
+            if not ip.is_global or ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved or ip.is_multicast:
+                raise HTTPException(status_code=400, detail=f"Private/non-public webhook IP ({raw_ip}) is blocked.")
     except socket.gaierror as exc:
         raise HTTPException(status_code=400, detail=f"Could not resolve webhook host '{host}': {exc}") from exc
     return raw_url.strip()
 
 
 @router.post("/{run_id}/ask", response_model=CopilotAskResponse)
-async def ask_run_copilot(run_id: str, req: CopilotAskRequest, db: Session = Depends(get_db)) -> CopilotAskResponse:
+async def ask_run_copilot(run_id: str, req: CopilotAskRequest, request: Request, db: Session = Depends(get_db)) -> CopilotAskResponse:
     """Multi-turn Q&A Copilot strictly grounded in the persisted run facts."""
+    _copilot_limiter.check(request)
     schema = load_run_schema(db, run_id)
     if not schema:
         raise HTTPException(status_code=404, detail=f"Run '{run_id}' not found.")

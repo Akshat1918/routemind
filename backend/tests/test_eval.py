@@ -39,7 +39,7 @@ def test_transparency_endpoint_documents_real_sources_and_disclosures():
         body = resp.json()
 
         assert set(body["badge_legend"].keys()) == {"LIVE", "REF", "USER", "MODEL"}
-        assert len(body["live_apis"]) == 6
+        assert len(body["live_apis"]) == 7
         assert len(body["emission_factors"]) == 4
         assert len(body["parametric_assumptions"]) >= 4
         assert len(body["limitations"]) >= 2

@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Download, Package, Plus, Trash2, Upload, X } from 'lucide-react';
-import { createShipment, deleteShipment, shipmentTemplateUrl, uploadShipmentsFile } from '../api/client.js';
+import { Download, Package, Plus, RotateCcw, Trash2, Upload, X } from 'lucide-react';
+import { createShipment, deleteShipment, resetDemoData, shipmentTemplateUrl, uploadShipmentsFile } from '../api/client.js';
 
 export default function ShipmentsView({ shipments = [], nodes = [], onReload }) {
   const [badgeFilter, setBadgeFilter] = useState('');
@@ -8,6 +8,8 @@ export default function ShipmentsView({ shipments = [], nodes = [], onReload }) 
   const [uploadResult, setUploadResult] = useState(null);
   const [showAdd, setShowAdd] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [resetting, setResetting] = useState(false);
+  const [resetMsg, setResetMsg] = useState('');
   const [error, setError] = useState('');
   const [form, setForm] = useState({
     reference_name: '',
@@ -53,6 +55,21 @@ export default function ShipmentsView({ shipments = [], nodes = [], onReload }) 
     }
   };
 
+  const handleResetDemo = async () => {
+    setResetting(true);
+    setError('');
+    setResetMsg('');
+    try {
+      const res = await resetDemoData();
+      setResetMsg(`Restored ${res.restored_model_shipments} MODEL starter orders (USER uploads kept).`);
+      await onReload();
+    } catch (err) {
+      setError(err.message || 'Could not reset starter orders.');
+    } finally {
+      setResetting(false);
+    }
+  };
+
   const handleCreate = async (e) => {
     e.preventDefault();
     setSaving(true);
@@ -88,6 +105,16 @@ export default function ShipmentsView({ shipments = [], nodes = [], onReload }) 
 
         <div className="flex flex-wrap items-center gap-2">
           <button
+            onClick={handleResetDemo}
+            disabled={resetting}
+            className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition hover:opacity-85 disabled:opacity-50"
+            style={{ borderColor: 'var(--rm-border-strong)', backgroundColor: 'var(--rm-surface)', color: 'var(--rm-text-muted)' }}
+            title="Restore starter MODEL orders to their original routes without removing USER uploads"
+          >
+            <RotateCcw className={`h-3.5 w-3.5 ${resetting ? 'animate-spin' : ''}`} />
+            {resetting ? 'Resetting...' : 'Reset Demo'}
+          </button>
+          <button
             onClick={() => setShowAdd(true)}
             className="inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2 text-xs font-bold transition hover:opacity-85"
             style={{ borderColor: 'var(--rm-accent)', backgroundColor: 'var(--rm-accent-soft)', color: 'var(--rm-accent-text)' }}
@@ -108,6 +135,15 @@ export default function ShipmentsView({ shipments = [], nodes = [], onReload }) 
           </label>
         </div>
       </div>
+
+      {resetMsg && (
+        <div
+          className="rounded-xl border px-4 py-2.5 text-xs font-semibold"
+          style={{ backgroundColor: 'var(--rm-emerald-soft)', borderColor: 'var(--rm-emerald)', color: 'var(--rm-emerald)' }}
+        >
+          {resetMsg}
+        </div>
+      )}
 
       {showAdd && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">

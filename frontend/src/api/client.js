@@ -43,6 +43,7 @@ export const refreshAllLiveFeeds = () => request('/api/live/refresh', { method: 
 
 // Phase 2 digital twin & shipments
 export const fetchNetwork = () => request('/api/network');
+export const resetDemoData = () => request('/api/network/reset-demo', { method: 'POST' });
 export const fetchShipments = (badge = '') => request(`/api/shipments${badge ? `?badge=${badge}` : ''}`);
 export const createShipment = (payload) => request('/api/shipments', { method: 'POST', body: JSON.stringify(payload) });
 export const deleteShipment = (id) => request(`/api/shipments/${encodeURIComponent(id)}`, { method: 'DELETE' });

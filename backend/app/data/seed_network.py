@@ -646,3 +646,34 @@ def seed_digital_twin(db: Session) -> dict[str, int]:
 
     db.commit()
     return counts
+
+
+def reset_starter_shipments(db: Session) -> dict[str, int]:
+    """Restore starter MODEL shipments to original routes/statuses without deleting USER uploads."""
+    restored = 0
+    for s in _build_starter_shipments():
+        db.merge(
+            ShipmentOrder(
+                id=s["id"],
+                reference_name=s["reference_name"],
+                origin_code=s["origin_code"],
+                dest_code=s["dest_code"],
+                current_route_json=json.dumps(s["current_route"]),
+                cargo_type=s["cargo_type"],
+                weight_tonnes=s["weight_tonnes"],
+                cargo_value_usd=s["cargo_value_usd"],
+                sla_max_hours=s["sla_max_hours"],
+                sla_penalty_per_day_usd=s["sla_penalty_per_day_usd"],
+                budget_cap_usd=s["budget_cap_usd"],
+                co2_cap_kg=s["co2_cap_kg"],
+                requires_cold_chain=s["requires_cold_chain"],
+                is_hazmat=s["is_hazmat"],
+                priority=s["priority"],
+                status=s["status"],
+                badge=s["badge"],
+                notes=s["notes"],
+            )
+        )
+        restored += 1
+    db.commit()
+    return {"restored_model_shipments": restored}
