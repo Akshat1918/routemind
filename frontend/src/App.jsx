@@ -81,7 +81,7 @@ const MORE_NAV = [
 const NAV_ITEMS = [...PRIMARY_NAV, ...MORE_NAV];
 
 export default function App() {
-  const [theme, setTheme] = useState(() => localStorage.getItem('rm-theme') || 'light');
+  const [theme, setTheme] = useState(() => localStorage.getItem('rm-theme') || 'dark');
   const [authToken, setAuthToken] = useState(() => localStorage.getItem('rm-token') || '');
   const [user, setUser] = useState(null);
   const [authChecked, setAuthChecked] = useState(() => !localStorage.getItem('rm-token'));
@@ -152,6 +152,9 @@ export default function App() {
     localStorage.setItem('rm-token', token);
     setAuthToken(token);
     setUser(nextUser);
+    if (nextUser?.is_demo) {
+      setTheme('dark');
+    }
     setNav('overview');
   };
 
