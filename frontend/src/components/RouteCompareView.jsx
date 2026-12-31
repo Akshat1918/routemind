@@ -65,48 +65,128 @@ export default function RouteCompareView({ theme = 'light', nodes = [] }) {
   }));
 
   return (
-    <div className="space-y-5">
-      <div>
-        <h2 className="flex items-center gap-2 text-xl font-bold tracking-tight" style={{ color: 'var(--rm-text)' }}>
-          <GitCompareArrows className="h-5 w-5" style={{ color: 'var(--rm-accent)' }} />
-          Compare Routes (Any Port to Port)
+    <div className="space-y-6">
+      <div className="space-y-1.5">
+        <h2 className="flex items-center gap-2.5 text-xl sm:text-2xl font-extrabold tracking-tight" style={{ color: 'var(--rm-text)' }}>
+          <span
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
+            style={{ backgroundColor: 'var(--rm-accent-soft)', color: 'var(--rm-accent)' }}
+          >
+            <GitCompareArrows className="h-5 w-5" />
+          </span>
+          Compare Routes (Port to Port)
         </h2>
-        <p className="mt-1 text-xs" style={{ color: 'var(--rm-text-muted)' }}>
-          Compare Ocean, Air, Rail &amp; Intermodal options side by side with official UK DEFRA/DESNZ CO₂e math—no disruption needed.
+        <p className="max-w-2xl text-xs sm:text-sm leading-relaxed" style={{ color: 'var(--rm-text-muted)' }}>
+          Compare Ocean, Air, Rail &amp; Intermodal options side by side with official UK DEFRA/DESNZ CO₂e math — no disruption needed. Hover any short hub code in the results to see its full name.
         </p>
       </div>
 
-      <form onSubmit={handleCompare} className="rm-card grid gap-3 rounded-2xl p-4 sm:grid-cols-2 lg:grid-cols-6 items-end text-xs">
-        <label className="space-y-1 font-semibold" style={{ color: 'var(--rm-text)' }}>
-          From
-          <select value={origin} onChange={(e) => setOrigin(e.target.value)} className="w-full rounded-lg border px-2.5 py-2" style={{ borderColor: 'var(--rm-border-strong)', backgroundColor: 'var(--rm-surface-2)', color: 'var(--rm-text)' }}>
-            {nodes.map((n) => <option key={n.code} value={n.code}>{n.code} · {n.name.replace(/^Port of /, '')}</option>)}
-          </select>
-        </label>
-        <label className="space-y-1 font-semibold" style={{ color: 'var(--rm-text)' }}>
-          To
-          <select value={dest} onChange={(e) => setDest(e.target.value)} className="w-full rounded-lg border px-2.5 py-2" style={{ borderColor: 'var(--rm-border-strong)', backgroundColor: 'var(--rm-surface-2)', color: 'var(--rm-text)' }}>
-            {nodes.map((n) => <option key={n.code} value={n.code}>{n.code} · {n.name.replace(/^Port of /, '')}</option>)}
-          </select>
-        </label>
-        <label className="space-y-1 font-semibold" style={{ color: 'var(--rm-text)' }}>
-          Weight (tonnes)
-          <input type="number" min="0.5" step="0.5" value={weight} onChange={(e) => setWeight(e.target.value)} className="w-full rounded-lg border px-2.5 py-2" style={{ borderColor: 'var(--rm-border-strong)', backgroundColor: 'var(--rm-surface-2)', color: 'var(--rm-text)' }} />
-        </label>
-        <label className="space-y-1 font-semibold" style={{ color: 'var(--rm-text)' }}>
-          Avoid Hub (optional)
-          <select value={blockedNode} onChange={(e) => setBlockedNode(e.target.value)} className="w-full rounded-lg border px-2.5 py-2" style={{ borderColor: 'var(--rm-border-strong)', backgroundColor: 'var(--rm-surface-2)', color: 'var(--rm-text)' }}>
-            <option value="">None</option>
-            {nodes.map((n) => <option key={n.code} value={n.code}>{n.code} · {n.name.replace(/^Port of /, '')}</option>)}
-          </select>
-        </label>
-        <div className="flex items-center gap-3 pb-2 font-semibold" style={{ color: 'var(--rm-text)' }}>
-          <label className="inline-flex cursor-pointer items-center gap-1"><input type="checkbox" checked={cold} onChange={(e) => setCold(e.target.checked)} style={{ accentColor: 'var(--rm-accent)' }} /> Cold</label>
-          <label className="inline-flex cursor-pointer items-center gap-1"><input type="checkbox" checked={hazmat} onChange={(e) => setHazmat(e.target.checked)} style={{ accentColor: 'var(--rm-rose)' }} /> Hazmat</label>
+      <form onSubmit={handleCompare} className="rm-card rounded-2xl p-5 sm:p-6 space-y-5 text-xs">
+        {/* Row 1: Spacious Route Selectors */}
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-12">
+          <label className="flex flex-col gap-2 font-semibold lg:col-span-4" style={{ color: 'var(--rm-text)' }}>
+            <span>From Hub</span>
+            <select
+              value={origin}
+              onChange={(e) => setOrigin(e.target.value)}
+              className="h-10 w-full rounded-xl border px-3 text-xs font-medium focus:outline-none"
+              style={{ borderColor: 'var(--rm-border-strong)', backgroundColor: 'var(--rm-surface-2)', color: 'var(--rm-text)' }}
+            >
+              {nodes.map((n) => (
+                <option key={n.code} value={n.code}>
+                  {n.code} · {n.name.replace(/^Port of /, '')} ({n.country})
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="flex flex-col gap-2 font-semibold lg:col-span-4" style={{ color: 'var(--rm-text)' }}>
+            <span>To Hub</span>
+            <select
+              value={dest}
+              onChange={(e) => setDest(e.target.value)}
+              className="h-10 w-full rounded-xl border px-3 text-xs font-medium focus:outline-none"
+              style={{ borderColor: 'var(--rm-border-strong)', backgroundColor: 'var(--rm-surface-2)', color: 'var(--rm-text)' }}
+            >
+              {nodes.map((n) => (
+                <option key={n.code} value={n.code}>
+                  {n.code} · {n.name.replace(/^Port of /, '')} ({n.country})
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="flex flex-col gap-2 font-semibold lg:col-span-4" style={{ color: 'var(--rm-text)' }}>
+            <span>Avoid Hub <span className="font-normal opacity-60">(optional)</span></span>
+            <select
+              value={blockedNode}
+              onChange={(e) => setBlockedNode(e.target.value)}
+              className="h-10 w-full rounded-xl border px-3 text-xs font-medium focus:outline-none"
+              style={{ borderColor: 'var(--rm-border-strong)', backgroundColor: 'var(--rm-surface-2)', color: 'var(--rm-text)' }}
+            >
+              <option value="">None (allow all hubs)</option>
+              {nodes.map((n) => (
+                <option key={n.code} value={n.code}>
+                  {n.code} · {n.name.replace(/^Port of /, '')} ({n.country})
+                </option>
+              ))}
+            </select>
+          </label>
         </div>
-        <button type="submit" disabled={loading} className="rm-btn-primary inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2 font-bold disabled:opacity-50">
-          <Search className="h-3.5 w-3.5" /> {loading ? 'Comparing...' : 'Compare'}
-        </button>
+
+        {/* Row 2: Weight, Safety Requirements & Action Button */}
+        <div className="flex flex-wrap items-end justify-between gap-4 border-t pt-4" style={{ borderColor: 'var(--rm-border)' }}>
+          <div className="flex flex-wrap items-end gap-4">
+            <label className="flex flex-col gap-2 font-semibold w-40" style={{ color: 'var(--rm-text)' }}>
+              <span>Weight (tonnes)</span>
+              <input
+                type="number"
+                min="0.5"
+                step="0.5"
+                value={weight}
+                onChange={(e) => setWeight(e.target.value)}
+                className="h-10 w-full rounded-xl border px-3 text-xs font-semibold focus:outline-none"
+                style={{ borderColor: 'var(--rm-border-strong)', backgroundColor: 'var(--rm-surface-2)', color: 'var(--rm-text)' }}
+              />
+            </label>
+
+            <div className="flex flex-col gap-2">
+              <span className="font-semibold" style={{ color: 'var(--rm-text)' }}>Cargo Constraints</span>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <label
+                  className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-xl border px-3.5 font-semibold transition"
+                  style={
+                    cold
+                      ? { borderColor: 'var(--rm-accent)', backgroundColor: 'var(--rm-accent-soft)', color: 'var(--rm-accent-text)' }
+                      : { borderColor: 'var(--rm-border-strong)', backgroundColor: 'var(--rm-surface-2)', color: 'var(--rm-text)' }
+                  }
+                >
+                  <input type="checkbox" checked={cold} onChange={(e) => setCold(e.target.checked)} style={{ accentColor: 'var(--rm-accent)' }} />
+                  Cold-Chain
+                </label>
+                <label
+                  className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-xl border px-3.5 font-semibold transition"
+                  style={
+                    hazmat
+                      ? { borderColor: 'var(--rm-rose)', backgroundColor: 'var(--rm-rose-soft)', color: 'var(--rm-rose)' }
+                      : { borderColor: 'var(--rm-border-strong)', backgroundColor: 'var(--rm-surface-2)', color: 'var(--rm-text)' }
+                  }
+                >
+                  <input type="checkbox" checked={hazmat} onChange={(e) => setHazmat(e.target.checked)} style={{ accentColor: 'var(--rm-rose)' }} />
+                  Hazmat
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="rm-btn-primary inline-flex h-10 w-full sm:w-auto items-center justify-center gap-2 rounded-xl px-6 text-xs font-bold shadow-sm transition disabled:opacity-50"
+          >
+            <Search className="h-3.5 w-3.5" /> {loading ? 'Comparing...' : 'Compare Routes'}
+          </button>
+        </div>
       </form>
 
       {error && <div className="rounded-xl border px-4 py-3 text-xs font-semibold" style={{ backgroundColor: 'var(--rm-rose-soft)', borderColor: 'var(--rm-rose)', color: 'var(--rm-rose)' }}>{error}</div>}

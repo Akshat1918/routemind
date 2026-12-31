@@ -28,8 +28,8 @@ const BASEMAPS = {
     id: 'street',
     label: 'Street',
     icon: MapIcon,
-    url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
-    attribution: '&copy; OpenStreetMap &copy; CARTO',
+    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+    attribution: 'Tiles &copy; Esri — Source: Esri, TomTom, Garmin, FAO, NOAA, USGS',
     maxZoom: 18,
   },
   satellite: {
@@ -37,7 +37,7 @@ const BASEMAPS = {
     label: 'Satellite',
     icon: Satellite,
     url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-    attribution: 'Tiles &copy; Esri — Maxar, Earthstar Geographics',
+    attribution: 'Tiles &copy; Esri — Maxar, Earthstar Geographics, GIS User Community',
     maxZoom: 18,
   },
   hybrid: {
@@ -45,8 +45,8 @@ const BASEMAPS = {
     label: 'Hybrid',
     icon: Layers,
     url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-    overlay: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}{r}.png',
-    attribution: '&copy; Esri &copy; OpenStreetMap &copy; CARTO',
+    overlay: 'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
+    attribution: 'Tiles &copy; Esri — World Imagery &amp; Boundaries',
     maxZoom: 18,
   },
   terrain: {
@@ -54,16 +54,26 @@ const BASEMAPS = {
     label: 'Terrain',
     icon: Mountain,
     url: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
-    attribution: '&copy; OpenStreetMap &copy; OpenTopoMap (CC-BY-SA)',
+    attribution: 'Map data &copy; OpenStreetMap contributors &copy; OpenTopoMap (CC-BY-SA)',
     maxZoom: 17,
+  },
+  ocean: {
+    id: 'ocean',
+    label: 'Ocean',
+    icon: Waves,
+    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Ocean/World_Ocean_Base/MapServer/tile/{z}/{y}/{x}',
+    overlay: 'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
+    attribution: 'Tiles &copy; Esri — GEBCO, NOAA, Garmin, NGS',
+    maxZoom: 13,
   },
   dark: {
     id: 'dark',
     label: 'Dark Ops',
     icon: Moon,
-    url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
-    attribution: '&copy; OpenStreetMap &copy; CARTO',
-    maxZoom: 18,
+    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+    overlay: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}',
+    attribution: 'Tiles &copy; Esri — HERE, Garmin, OpenStreetMap',
+    maxZoom: 16,
   },
 };
 
@@ -192,7 +202,7 @@ export default function LeafletMap({
 
     // Re-render official India boundary crisply on top of tile layer (Data{Meet} CC BY 4.0)
     if (indiaRef.current) map.removeLayer(indiaRef.current);
-    const isLightTiles = basemap === 'street' || basemap === 'terrain';
+    const isLightTiles = basemap === 'street' || basemap === 'terrain' || basemap === 'ocean';
     indiaRef.current = L.geoJSON(indiaComposite, {
       interactive: false,
       style: {
@@ -251,7 +261,7 @@ export default function LeafletMap({
         ? '#f43f5e'
         : reroutedLanes.has(ln.id)
         ? '#10b981'
-        : modeColor(ln.mode, basemap !== 'street' && basemap !== 'terrain');
+        : modeColor(ln.mode, basemap === 'satellite' || basemap === 'hybrid' || basemap === 'dark');
 
       const poly = L.polyline(pts, {
         color,

@@ -49,9 +49,9 @@ export default function RouteTimeline({ option, previousRoute = [], blockedNodes
               </span>
               <div className="flex flex-wrap items-center justify-between gap-1.5">
                 <div className="flex flex-wrap items-center gap-1.5 font-semibold" style={{ color: 'var(--rm-text)' }}>
-                  <NodeCodeBadge code={leg.origin_code} node={nodesByCode[leg.origin_code]} />
+                  <NodeCodeBadge code={leg.origin_code} nodesByCode={nodesByCode} />
                   <ArrowDown className="h-3 w-3 -rotate-90 opacity-50" />
-                  <NodeCodeBadge code={leg.dest_code} node={nodesByCode[leg.dest_code]} />
+                  <NodeCodeBadge code={leg.dest_code} nodesByCode={nodesByCode} />
                   {isNew && (
                     <span className="rounded px-1.5 py-0.5 text-[9px] font-bold" style={{ backgroundColor: 'var(--rm-emerald-soft)', color: 'var(--rm-emerald)' }}>
                       REROUTED
